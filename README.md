@@ -1,5 +1,7 @@
 # Expected-load allocation and directional certificates for metric TSP
 
+**Preprint (v1):** [Read and cite the archived version on Zenodo](https://doi.org/10.5281/zenodo.25270537).
+
 **Ziheng Xie** · Weiyang College, Tsinghua University, Beijing, China
 
 Research proof draft, for independent mathematical review. The proposed bound is 3/2 - 3.03e-17 for the subtour LP integrality gap. No optimality claim, algorithmic sampling claim, or independent certification.
