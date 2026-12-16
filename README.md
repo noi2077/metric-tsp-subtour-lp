@@ -1,6 +1,8 @@
 # Expected-load allocation and directional certificates for metric TSP
 
-Research proof draft, for independent mathematical review. The proposed bound is 3/2 - 3.03e-17 for the subtour LP integrality gap. No optimality claim, algorithmic sampling claim, or independent certification. Developed with AI assistance. No submission has been made.
+**Ziheng Xie** · Weiyang College, Tsinghua University, Beijing, China
+
+Research proof draft, for independent mathematical review. The proposed bound is 3/2 - 3.03e-17 for the subtour LP integrality gap. No optimality claim, algorithmic sampling claim, or independent certification.
 
 ## Reproduce
 
@@ -13,6 +15,6 @@ Run `python -B verify.py` with Python 3.10 or later (standard library only, asse
 - Section 7: interior parity under the two separate tree factorizations; the disjoint tail integral.
 - Section 8: ancestor factorization for the actual exterior payments, sharing prefix/suffix payments, and charging four internal intervals per link.
 
-References: arXiv:2007.01409v6, arXiv:2105.10043v3, arXiv:2609.34600v1 and Gu revision 26dd1581e2fedf207b281a1715d4e0b8a48dc394 (linked in the paper). Replace the anonymous byline only with the authors' agreement. No license is implied.
+References: arXiv:2007.01409v6, arXiv:2105.10043v3, arXiv:2609.34600v1 and Gu revision 26dd1581e2fedf207b281a1715d4e0b8a48dc394 (linked in the paper). No license is implied.
 
 The Gu number in Section 9 is a project benchmark, not a verified current record. The proof uses the interior-event estimate (Section 8) instead of the numerical interval bounds of that manuscript.
