@@ -1,0 +1,423 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Proposed 1.49998871 Upper Bound on the Subtour LP Integrality Gap for Metric TSP},pdfauthor={Ziheng Xie}}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\F}{\mathbb F}
+\newcommand{\OPT}{\mathrm{OPT}}\newcommand{\odd}{\operatorname{odd}}
+\newcommand{\one}{\mathbf 1}\newcommand{\eps}{\varepsilon}
+\newcommand{\pr}{\mathbb P}\newcommand{\pp}[1]{[ #1 ]_+}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{target}{Proposed bound}
+\setlength{\emergencystretch}{2em}\allowdisplaybreaks[2]
+\title{A Proposed 1.49998871 Upper Bound on the\\ Subtour LP Integrality Gap for Metric TSP\\[4pt]\large Paired Arcs and Parity Repair}
+\author{Ziheng Xie\\[3pt]\small Weiyang College, Tsinghua University, Beijing, China}
+\date{December 2026 \quad $\cdot$ \quad Research draft for review}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study how to connect a metric graph while preserving choices for parity correction. For a tree with independently interchangeable links we prove a fifteen-choice cost inequality. We give a directed rounding construction in which opposite arcs provide such links, and bound the remaining cost by a weighted component count. Combining this reduction with a variant of recursive double-edge deletion leads to a proposed bound of $1.49998871$ for the subtour integrality gap. We give the counting and sampling arguments for scrutiny and an exact arithmetic certificate for the final implication. We also show why parameter tuning in this particular estimate cannot reach $1.499964$. The claim concerns existence, not a polynomial-time implementation or an optimal approximation factor.
+\end{abstract}
+
+\section{Statement and logic of the argument}
+Let $V$ have at least three vertices. Write $c$ for nonnegative symmetric metric costs on the complete graph, and $\OPT$ for the minimum Hamiltonian cycle cost. For disjoint sets $A,B$, write $E(A,B)$ for their edges and $x(A,B)$ for the total mass on those edges. Write $E(A)$ for the internal edges. Consider
+\begin{equation}\label{lp}
+ x\ge0,\qquad x(\delta(v))=2\ (v\in V),\qquad x(\delta(S))\ge2\quad(\varnothing\ne S\subsetneq V).
+\end{equation}
+\begin{target}For every $x$ satisfying \eqref{lp}, $\OPT\le(3/2-1129/10^8)c^\top x$.
+\end{target}
+\noindent\textbf{Status.} This is a proposed proof for independent review. In particular, the numerical certificate does not check the rounding, the bridge and block argument, or the simultaneous reservations. We make no priority or record claim. The standalone tree inequality below does not depend on the remainder of the argument.
+
+\paragraph{Relation to earlier work.} The strict improvement over $3/2$ of Karlin, Klein and Oveis Gharan~\cite{KKO} is important context. The price hierarchy, recursive deletions, changes of join costs, external proposals, and the use of block structure here build on Gupta, Sohrabi and Tun\c{c}el (GST)~\cite{GST}. We distinguish these ingredients from the paired-arc construction, the path matrix with one erased coordinate, and our proposed way of combining deletion charges. We do not infer a result from any announced numerical target.
+
+\paragraph{Normalization.} Assume $c^\top x=1$ by scaling. If the value is zero, the support is connected by the cuts and the metric gives a zero tour. Write $e(S)=x(\delta(S))-2$ for $S\ne\varnothing$, including $e(V)=-2$. Thus $x(E(S))=|S|-1-e(S)/2$. Single edges have mass at most one. An $O$-join is a multiset with odd vertex set $O$. The join theorem~\cite{EJ} bounds the cost of a minimum $O$-join by the cost of any nonnegative vector covering each $O$-odd cut to extent one. In particular $x/2$ works for every even $O$, also after any nonnegative change of costs. A connected even multigraph gives a tour by shortcutting.
+
+Let $M$ be the minimum spanning tree cost, $\Delta=1-M$. A tree and a join give $\OPT\le M+1/2$. For the rest of the argument suppose
+\begin{equation}\label{hard}
+\OPT>3/2-\eps,\qquad \eps=1129/10^8,\qquad \Delta<\eps.
+\end{equation}
+We use three separate tour bounds, not three simultaneous events. The first needs a small cost $J$ of unpaired links. The second and third show that if local deletions and external reservations both fail to save $\eps$, then $J$ must be small. We compare expectations only after establishing the corresponding inequalities for each price grid.
+
+\section{A tree with independent substitutions}\label{switch}
+Let $T$ have links $e_i$, of total cost $B$. For some $i$ allow an alternative $f_i$ costing at least $c(e_i)$. Assume \emph{every} choice of one link per position is a tree. Additional optional edges form a list $R$. Copies are distinct. Put
+\[
+G=\sum_{i:\ f_i\text{ exists}}(c(f_i)-c(e_i))+\sum_{g\in R}c(g).
+\]
+Let $P(g)$ denote the binary incidence column of the $T$-path of $g$. Form a matrix $A$ over $\F_2$ with a column $P(f_i)+\mathbf e_i$ for each substitution and $P(g)$ for each optional edge. Here $\mathbf e_i$ is a unit vector; the erased bit was one since the substitution alone works. Write $a_i$ for row $i$ and $U=\sum_{i:a_i=0}c(e_i)$.
+\begin{theorem}\label{fifteen}
+For these data, $15\OPT\le22B+8(G+U)$.
+\end{theorem}
+\begin{proof}
+An indicator vector $s$ makes the indicated substitutions and adds the indicated optional edges. Add a copy of each original link for which $(\one+As)_i=1$ over $\F_2$. Indeed the pre-repair crossing parity on the fundamental cut of $e_i$ is $1+a_i s$. The copies correct precisely these cuts. Every singleton cut is a binary sum of fundamental cuts, as is seen by rooting $T$ and subtracting child subtrees. Connectivity holds before repair. Also $a_i=0$ exactly when removing \emph{all} copies in position $i$ disconnects the graph of all choices and optional edges: $T-e_i$ already connects both sides internally.
+
+Discard zeros and repeated rows. Consider any nonempty subset of the remaining rows of rank $r$. Restrict to $r$ columns giving a column basis there. The restrictions are still nonzero and distinct, since all other columns are linear combinations on these rows. For $r=1$ there is at most one row. For $r\ge2$, first restore the erased bits. The $r$ full paths have $q$ distinct endpoints. In the minimal subtree spanning these endpoints let $l$ be its number of leaves. Suppress all degree-two vertices that are not endpoints. There are at most $l-2$ non-endpoint branch vertices, so at most $q+l-3$ edges remain. Each represents a constant pattern; outside the subtree the pattern is zero. At most $2r-q$ leaves are used more than once as endpoints. The other leaf edges give at most $r$ distinct unit patterns. If there is just one compressed edge the desired bound is immediate; otherwise these leaf edges are distinct. The number of nonzero full patterns is therefore at most
+\[
+q+l-3-\max\{0,l-(2r-q)-r\}\le3r-3.
+\]
+Erasing one bit per column changes at most $r$ rows. Thus every subset has size at most four times its rank. By matroid partition~\cite{Ed} the distinct nonzero rows split into four independent classes. For class $j$ choose $s_j$ solving $a s_j=1$ for all its rows, possible by independence. Use the fifteen nonzero coefficient vectors $t\in\F_2^4$ and set $s=\sum_j t_j s_j$. Each nonzero row evaluates to one eight times, and every switch is used at most eight times. The mean cost is at most $B+7(B-U)/15+U+8G/15$. Take the cheapest choice.
+\end{proof}
+
+\section{Directed rounding with two marked directions}\label{round}
+Fix a root $r$. Put mass $x_{ij}$ on each direction of $ij$, omitting arcs entering $r$. Call this vector $y$. For internal arcs $I(S)$ put $g_v(S)=2(|S|-1)-v(I(S))$. Impose box constraints $0\le v\le1$, indegree two away from $r$, zero at $r$, and $g_v(S)\ge0$ for every nonempty $S$. The initial point is feasible: on proper sets $g_y(S)=e(S)+\one_{r\in S}x(\{r\},S\setminus\{r\})$, and $g_y(V)=0$. Every nonempty set missing $r$ has incoming mass at least two.
+
+\begin{lemma}\label{mark}
+Prescribe disjoint sets of arc labels, each consisting of both orientations of selected edges between disjoint nonempty sets $A,B$ missing $r$. Different bundles may share vertices. For a bundle of undirected mass $z$, there is a common random integral multiset $Y$ satisfying the degree and internal inequalities, preserving the expected arc multiplicities, with
+\begin{equation}\label{miss}
+\pr(\text{either direction missing})\le\min\{1,2(1-z)_++e(A)+e(B)\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Mark mass $\min(1,z)$ in each direction, splitting arc labels in parallel if necessary. Give each resulting label its own unit box constraint. Impose an upper bound of one on the current marked sum in each direction. Removing a mark never deletes a label. Each bundle has current sides $A',B'$, initially $A,B$.
+
+Call $K$ tight if $g_v(K)=0$. If a tight $K$ contains some but not all positive marked arcs of a bundle internally, keep only the marks internal to $K$ in both directions and replace the sides by $A_1=A'\cap K,B_1=B'\cap K$. Both are nonempty. For $D=A'\setminus K$ and $F=B'\setminus K$, enlarging $K$ by $D\cup F$ adds at most $2(|D|+|F|)$ internal mass. The newly internal arcs within $A'$ alone have mass $2|D|-g_v(A')+g_v(A_1)$, and similarly for $B'$. The lost marked mass is disjoint from both groups, hence is at most
+\begin{equation}\label{shrink}
+g_v(A')+g_v(B')-g_v(A_1)-g_v(B_1).
+\end{equation}
+This includes marks between $D$ and $F$. Iterate until no such tight set exists.
+
+If coordinates are still fractional, freeze zeros and ones. On positive support, tight internal-set rows are spanned by a maximal laminar family of tight sets. To see this, two intersecting incomparable tight sets have tight union and intersection and no positive arcs between their differences, by summing their inequalities. Their two rows sum to the union and intersection rows. Uncross a tight set against a crossing member of the chosen family: each replacement crosses fewer family members, since a member compatible with both original sets stays compatible. Induct on this number, using maximality at zero.
+
+On unfrozen coordinates the laminar rows together with tight marked sums remain laminar: each positive marked group is either wholly in or disjoint from each tight internal row. Remove duplicate and empty rows. Subtract the maximal proper child rows from each row of this family using the original rows. The results are disjoint incidence rows. Negate the disjoint indegree rows. Every column now has at most one $+1$ and one $-1$. Square minors are $0,\pm1$ by expansion along a sparse column or the zero row sum in the remaining case. The right sides are integral. Full column rank would force all remaining entries integral. Hence a nonzero direction preserves all tight equalities.
+
+Move to either endpoint of the feasible line segment with probabilities preserving the conditional mean. The boxes keep the segment bounded. Until a mark is removed the tight rank strictly increases at each such step. There are finitely many removals and hence a uniform finite step bound. For each bundle the accumulated mass lost on unmarking plus the two current $g$ values does not increase in conditional expectation, by \eqref{shrink} and linearity during a move. Thus expected lost mass is at most $e(A)+e(B)$. The final marked sums are zero or one. Their expected sum is at least $2\min(1,z)-e(A)-e(B)$. The number of missing marked directions dominates the failure indicator. This gives \eqref{miss}; the original arcs retain their means since unmarking never changes the vector.
+\end{proof}
+
+\section{Price grids and the cost of unpaired positions}\label{grid}
+Fix $0<\rho<1/3$. Use grid points $s=(1+\rho)^{j+u}$, $j\in\mathbb Z$, with uniform $u\in[0,1)$. For $t>0$ let $\mathcal P_t$ be the components on edges cheaper than $t$ and $k_t$ their number. A region $P\in\mathcal P_{(1+\rho)s}$ merging at least two members of $\mathcal P_s$ has price $s_P=s$ and these $k_P$ members as children. Its connected simple graph $G_P$ has an adjacency for each pair of children joined by an interval edge, of cost in $[s,(1+\rho)s)$. Here and below interval edges of $P$ must cross between children. For an adjacency write $z_{UW}=x(U,W)$, including expensive edges. Let $m_P$ be the mass between different children not in the interval, including nonadjacent pairs.
+
+Define $\Gamma(t)=x(\{f:c_f\ge t\})-(k_t-1)$ and
+\[
+H=\sum_s s\Gamma(s),\quad E=\sum_Ps_P\sum_{U\text{ child}} e(U),\quad
+M_+=2\sum_Ps_P m_P,\quad S_0=\sum_{s:\text{some merger}}s.
+\]
+Kruskal's formula gives $\int_0^\infty\Gamma(t)\,dt=\Delta$ and $\sum_Ps_P(k_P-1)\le M$. For $k_t\ge2$, $\Gamma(t)$ is one plus half the sum of component excesses plus the mass of edges of cost at least $t$ internal to components. For $k_t=1$ only the internal term remains. Charge child excesses and the unit at the lower endpoint, and $m_P$ at the upper endpoint, where its coefficient is at least $s_P$. These are disjoint charges. Consequently
+\begin{equation}\label{gridcost}
+ E+M_++2S_0\le2H,\qquad \E_u H=\Delta/\log(1+\rho)\le h_0\Delta,\qquad h_0=1/\rho+1/2.
+\end{equation}
+The mean follows by substituting $t=(1+\rho)^{j+u}$; $\log(1+\rho)\ge 2\rho/(2+\rho)$ follows by differentiation. Only the geometric tail of $H$ can have infinitely many nonzero terms.
+
+For any chosen forest $F_P$ of $G_P$, use Lemma~\ref{mark} on the interval bundles of its edges not incident to the child containing $r$. These bundles are disjoint because a label joins distinct children at only one region. Write $w_{UW}=\min\{1,2(1-z_{UW})_+\}$. Define
+\begin{equation}\label{J}
+ J=M_++\sum_P s_P\left[k_P-1-|F_P|+\sum_{UW\in F_P}\min\{1,w_{UW}+e(U)+e(W)+\one_{r\in U\cup W}\}\right].
+\end{equation}
+The $M_+$ term covers restricting a bundle to interval edges by the Lipschitz constant two.
+
+\begin{proposition}\label{transfer}
+For each grid and choice of forests,
+\begin{equation}\label{transferineq}
+15\OPT\le22+11(1+\rho)H+8(1+11\rho/8)J.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Forget the orientations of $Y$ but retain identities. For each $P$, if its chosen interval arcs give $j$ components on the children, add $j-1$ interval links using $G_P$. If $h_P$ internal arcs cross children outside the interval, then $2(j-1)\le g_Y(P)+h_P$: apply the internal bounds to the $j$ unions of children and sum. In expectation $\sum_P s_Ph_P\le M_+$; for the $g$ term each proper region is a child at a higher price, and the root correction costs at most $2s_P$ in at most one region at each price. Include a free tree within each zero-cost component. The resulting multigraph $D_0$ thus has
+\[
+\E c(D_0)\le 2+(1+\rho)(E+2S_0+M_+)/2\le 2+(1+\rho)H.
+\]
+Here the expectation is conditional on the grid.
+
+Keep one opposite pair for each successful forest edge. Use the cheaper member in a local tree extending the successful forest, the other as alternative. Complete with interval links from $D_0$. Local trees and the free trees give a spanning tree for every substitution. All unused copies except alternatives are optional. No row in Theorem~\ref{fifteen} vanishes: deleting a singleton removes at most one incoming arc from a cut missing $r$. Deleting a whole pair cannot disconnect either child internally, so a resulting separating cut would not split either child. The two opposite arcs then remove at most one incoming arc, again impossible. This argument uses the full multigraph, not just the two chosen alternatives in each position.
+
+Write $W_0$ for the unpaired tree cost and $W_s$ for the sum of the corresponding lower grid prices (free links count zero). Then $W_0\le(1+\rho)W_s$, $\E W_s\le J$, and $G=c(D_0)-2B+W_0$. Thus $15\OPT\le 8c(D_0)+6B+8W_0$. For $s<t\le(1+\rho)s$ the number of links at higher levels is $k_{(1+\rho)s}-1$. The incoming constraints give at least twice that many arcs between the upper components. Inside those components, every paired tree link at this level costing at least $t$ has an alternative also costing at least $t$; each remaining high tree link has at least its own copy. Integrating this count yields $B\le c(D_0)/2+\rho W_s/2$. Substitution and expectation prove \eqref{transferineq}.
+\end{proof}
+
+\section{Two-child deletion and price losses}\label{del}
+\paragraph{Reservation rule (after GST).} Start with a connected multigraph $G_0$, remove reserved links $i$ of costs $c_i$ to obtain $F$, and associate forbidden label sets $B_i$ to these links. For a join $Q$ of $\odd(F)$, restore two copies of $i$ whenever $Q$ meets $B_i$. If this makes $F+Q$ connected for every such $Q$, then
+\begin{equation}\label{reserve}
+\OPT\le c(G_0)+1/2-\sum_i c_i(1-x(B_i)).
+\end{equation}
+Indeed use costs $c_f+2\sum_{i:f\in B_i}c_i$ for the join. Every restoration is paid at least once. Bounding the changed join cost by that of $x/2$ proves the formula. The restored copies do not change parity.
+
+\paragraph{Local decision.} Process the hierarchy from higher to lower prices. In a current connected component of a region's child graph delete adjacent $U,W$ if one of the remaining components $C_0$ touches both. Designate it as main, identifying a collection of children with its union. Put $z=x(U,W)$, $u_i=e(U)+e(W)$ and $b=x(U,V\setminus(U\cup W\cup C_0))$. Require $1-z-b>0$. First attach each other remaining component by its cheapest interval edge to either deleted child. Count the already retained edges crossing $U$, including these attachments but excluding all reservations. According to its parity use the following table. Each entry denoting a set of choices means the cheapest interval edge among them.
+\begin{center}
+\begin{tabular}{@{}llll@{}}\toprule
+Parity & Retain & Reserve & Forbidden labels $B_i$ \\ \midrule
+Even & $UW$ & $UC_0$ or $WC_0$ & $\delta(U)\setminus E(U,C_0)$\\
+Odd & $WC_0$ & $UW$ or $UC_0$ & $\delta(U)\setminus(E(U,C_0)\cup E(U,W))$\\ \bottomrule
+\end{tabular}
+\end{center}
+Recurse in the remaining components; use Kruskal at every terminal component. Include zero-cost trees at the bottom. Before reservations are removed, each step connects the contracted pieces by a tree, so the total is a tree. The retained crossing count at $U$ is odd in both cases; future steps never cross it. A join therefore crosses $U$. If it avoids $B_i$, in the even case it links $U$ to $C_0$, and in the odd case it links $U$ to $W$ or $C_0$. Otherwise the two restored copies suffice. In reverse order the child components are already connected, so this proves the hypothesis of \eqref{reserve}. Credited savings are at least $s_P(1-z-b+\one_{\rm odd}z)$.
+
+\paragraph{Local price error.} For each interval label $f$ define $p_f=x_f(1+\rho-c_f/s_P)$. Let $r_U$ be their sum incident with $U$ and $r_{UW}$ their sum between $U,W$, fixed before deletion. Set
+\begin{equation}\label{m}
+m_{UW}=\min\{r_U-r_{UW},r_W-r_{UW},\rho(2-z)_+\}.
+\end{equation}
+\begin{lemma}\label{savings}
+For every such deletion sequence, writing $s_i$ for its region price,
+\begin{equation}\label{delsave}
+3/2-\OPT\ge\sum_i s_i\big[(1-\rho)(1-z_i)-b_i-m_{U_iW_i}-\rho u_i/2\big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $s<t\le(1+\rho)s$ and call edges costing less than $t$ low, the others high. For a recursive component $C$ bound its number of high tree links at this level (including reservations) by the high mass between children in $C$, plus $e(C)/2$, plus the errors of its steps. This signed $e(C)$ convention is used even at $V$. At a terminal component with $l$ low components Kruskal takes $l-1$ high links. Summing cuts gives crossing mass $l-1+(\sum_j e(C_j)-e(C))/2$. This suffices unless a low component equals $V$, in which case use $e(V)_+/2$ at the top instead. We always allow that relaxation for $C=V$.
+
+At a step let $C_j$ be the $j_0$ remaining components, $X$ the edges across the partition into these components and $U,W$. Cut summation gives
+\[
+(\textstyle\sum_j e(C_j)-e(C))/2=x(X)-(j_0+1)-u_i/2.
+\]
+No low edges run between different $C_j$. Let $X_U,X_W$ be low masses to these components from the two children, $Y$ the low mass between the children, and $l_t$ the number of low choices among the $j_0+1$ new links. Adding the recursive bounds and these high choices requires the error
+\[
+D_t=X_U+X_W+Y-l_t-u_i/2.
+\]
+With $A_t=\min\{X_U,X_W,2-z\}$ we have $X_U+X_W\le A_t+2-z+u_i$, by $X_j\le2+e(j)-z$ for each child. In the even row, if $X_U+X_W>0$ there is a low attachment or main link, in addition to a low $UW$ if $Y>0$. Thus $D_t\le A_t+1-z+u_i/2$ since $Y\le z<1$; when both $X$'s vanish the error is nonpositive. In the odd row the same bound applies if a low attachment or low $WC_0$ exists: a positive $Y$ guarantees a separate low reservation. Otherwise $X_W=0$. If $X_U+Y>0$, the reservation is low, so $D_t-z\le 1-z+u_i/2$ by $X_U\le2+e(U)-z$ and $Y\le z$. If not, $D_t-z\le0$.
+
+For summation across the level include upper components with no merger, which need no links. High mass between upper components covers the number of tree links at higher levels and the sum of the positive excesses of upper components divided by two, by their cuts. For one upper component both demands vanish. This proves the high-link estimate globally. Integrate over $t$; $\int A_t\,dt\le s m_{UW}$ on the interval since the three terms can each be integrated separately. The high mass integrates to one. The odd-row extra error $\rho sz$ is covered by the extra saving $sz$ in \eqref{reserve}. The other terms give \eqref{delsave}.
+\end{proof}
+
+\section{Choosing the forests and scoring the deletions}\label{scores}
+Fix the following rational parameters. Keeping them symbolic until the end clarifies their roles:
+\begin{equation}\label{par}
+(\rho,d,\alpha,K,\ell,\theta,C)=(.0176,.00268,.079,7.8,.629,4.41,4.39).
+\end{equation}
+Write
+\begin{align*}
+a&=1-\rho-d,&\eta&=\rho+(1+\theta)d,&\beta&=(1-\alpha)a/2,& D&=1/\beta,\\
+p_0&=2d/a,& f&=a-2\rho-K\eta-\ell,& t_*&=(1-\ell)/(\ell-\beta),& k&=12+8t_*.
+\end{align*}
+A child is light if $e(U)\le K$ and heavy otherwise. Split $E=E_L+E_H$ accordingly. Let $h_P^0$ be the number of heavy children and $R_P^0$ the sum of their cut masses. Their price-weighted sums $n^0,R^0$ satisfy
+\begin{equation}\label{heavy}
+n^0\le E_H/K,\qquad R^0\le(1+2/K)E_H.
+\end{equation}
+Heavy children are excluded only from the forest selection and the planning of the sequence, not from the actual metric construction.
+
+For light adjacencies, with $u_i=e(U)+e(W)$, use
+\begin{equation}\label{weights}
+ w'_{UW}=\min\{1,\pp{2(1-z)-(2m_{UW}+\eta u_i)/a}\},\qquad
+ h_i=a(1-z)-b-m_{UW}-\eta u_i/2.
+\end{equation}
+Here $b$ depends on the ordered deletion and main component, whereas $w'$ is static. Choose a Kruskal forest $F_P$ on the light induced graph using $w'$. In this same light graph, repeatedly choose the feasible triple of maximum $h_i$, over all current components, until no triple scores at least $d$. For planning, feasibility just means adjacency and a main component touching both. The score threshold implies $1-z-b>0$. Earlier in the sequence any later triple has a main component containing the later one, so $b$ can only be smaller there; the selected scores are nonincreasing. In the full graph use the same order, replacing each main component by the full remaining component containing it. Both contacts persist and $b$ cannot increase. Thus Lemma~\ref{savings} applies with the planned $b$ as an upper bound.
+
+\paragraph{Joint deletion budget.} For $p_0\le p<1$ take the prefix with $h_i\ge\tau(p)=d+\alpha a(p-p_0)/2$. A pair occurs over length $L_i=\min\{1-p_0,2(h_i-d)/(\alpha a)\}$. Call a pair fast if $h_i\ge f$, slow otherwise. Let $N=\sum_i s_i L_i$, $N_f=\sum_{i\text{ fast}}s_i$. Let $E_f,E_s$ sum $s_i u_i$ over fast and slow pairs; $E_f+E_s\le E_L$. Define $R_i=x(\delta(U_i\cup W_i))=4-2z_i+u_i$ and $R_*=\sum_i s_iR_i$. The bracket in \eqref{delsave} equals
+\[
+ h_i-d+dR_i/2+\theta d u_i/2.
+\]
+The parameter tests
+\begin{equation}\label{joint}
+ \alpha a\ge dk,\qquad 2(f-d)/d\ge k(1-p_0)+8D
+\end{equation}
+imply $kL_i+8D\one_{h_i\ge f}\le2(h_i-d)/d$, using respectively the variable length for slow pairs and the cap for fast pairs. Under \eqref{hard},
+\begin{equation}\label{budget}
+ R_*+kN+8DN_f+\theta(E_f+E_s)<2\eps/d.
+\end{equation}
+
+\paragraph{From adjusted to actual weights.} Let $c'_P(p)$ count components of the light graph retaining $w'\le p$, with heavy vertices added as isolates. Set
+\[
+ I'=\sum_Ps_P\int_0^1(c'_P(p)-1)\,dp,\qquad W_*=\sum_Ps_P\left(k_P-1-|F_P|+\sum_{UW\in F_P} w_{UW}\right).
+\]
+Kruskal's formula identifies $I'$ with the latter expression using $w'$ instead of $w$. Put
+\[
+z_0=\frac{a/2-2\rho-K\eta}{a-\rho},\qquad \gamma=\frac{\eta(2+K)}{az_0},\qquad v=2\rho/a,\qquad P_x=\sum_P s_P\sum_{f\text{ interval in }P}p_f.
+\]
+\begin{lemma}\label{restorew}
+For the selected forests,
+\begin{align}
+ (1-v)W_*&\le I'+\gamma E_L+(2/a)P_x+vH,\qquad \E_u P_x\le\rho/2,\label{wprice}\\
+ J&\le W_*+3E_L+2S_0+M_+.\label{wfinal}
+\end{align}
+\end{lemma}
+\begin{proof}
+When $w'<1$ and $z\le1$, \eqref{weights} and $m_{UW}\le\rho(2-z)$ imply $z>z_0>0$; for $z>1$ the conclusion is automatic. At most $(2+K)/z_0$ such adjacencies meet a light vertex. Raising $w'$ to $w$ thus costs at most $\gamma E_L$ plus $2/a$ times the weighted sum of $m_{UW}$ on the forest.
+
+Root each forest tree and charge each edge to its child endpoint, say $U$, using $m_{UW}\le r_U-r_{UW}$. Each child is charged at most once. Every interval label in a forest bundle is counted at most once since its own child excludes it, and all other labels at most twice. The total interchild mass is $k_P-1+(\sum_U e(U)-e(P))/2$. Subtract the full $z$ of each forest edge. Since $1-z\le w$, the price-weighted mass of interval labels outside the forest is at most $W_*+E/2+S_0\le W_*+H$, allowing one extra unit at $P=V$. This proves $\sum_Ps_P\sum_{UW\in F_P}m_{UW}\le P_x+\rho(W_*+H)$. Counting every positive-cost edge in its own price bin, even if it is not an interval label, gives $\E_u P_x\le\rho/\log(1+\rho)-1\le\rho/2$ by integrating $s/c_f=(1+\rho)^{-U}$ for uniform $U$.
+
+For \eqref{wfinal}, at a nonroot child only edges with $z>1/2$ can add cost, each adding at most $\min(e(U),2z-1)$ from this endpoint. Up to three such edges cost at most $3e(U)$, while $j\ge4$ cost at most $2(2+e(U))-j\le2e(U)$. At a child containing the root the entire increment is bounded by $\sum(1-w)\le\sum z\le2+e(U)$, once per price. Use \eqref{J}.
+\end{proof}
+
+\section{Counting components through the deletion prefixes}\label{count}
+This section adapts the block and priority arguments of GST~\cite{GST}. For original non-cut vertices of $G_P$, define
+\begin{equation}\label{external}
+ b_U=x(U,V\setminus P),\qquad F(b)=\min\{Db,(1-b)_+\},\qquad A_P=\sum_{U\text{ not a cut vertex of }G_P}F(b_U).
+\end{equation}
+In particular $b_U$ is not the deletion-dependent $b$. We will prove
+\begin{align}
+ I'\le {}&p_0+R_*+kN+8DN_f+2\sum_Ps_PA_P\notag\\
+ &+3E+3M_++3n^0+(3+2D)R^0+2E_L+2DE_f+2t_*E_s.\label{countbound}
+\end{align}
+
+\subsection{Bridges over all thresholds}
+Fix a region and omit its price factor for now. If it has no light children the bound $h_P^0$ suffices for $c'_P(p)-1$. Otherwise remove the prefix of $n_p$ pairs at threshold $p$ from the light graph, keeping \emph{all} surviving adjacencies. Write $c\ge1$ for its component count, $R_p$ for the sum of prefix cut masses $R_i$, $E_p$ for the sum of surviving child excesses, and $E_{L,P}$ for the original light sum. Write $g=e(P)_+$, $\iota=\one_{P=V}$. For surviving vertices let
+\begin{align}
+ \lambda_U&=2+e(U)-\sum_{W\text{ currently adjacent to }U} z_{UW},\notag\\
+ \sum_U\lambda_U&\le 2-2\iota+g+2m_P+R_P^0+R_p,\qquad R_p+E_p\le4n_p+E_{L,P}.\label{leak}
+\end{align}
+The first bound counts exterior mass, twice the possible noninterval mass, and contacts to heavy or deleted children. The second follows from the formula for $R_i$.
+
+Let $B_p$ count surviving bridges with $w'>p$. With this threshold fixed, continuing the deletion sequence cannot decrease $c-1+B_p$: the endpoints of a deletion and a path in its main component lie on a common cycle. Removing bad bridges first, the affected component therefore has a surviving vertex. Every old bad bridge whose endpoints survive is still a bad bridge, and removing vertices cannot join formerly separated parts. Let stars denote the final graph. Then
+\begin{equation}\label{bridge}
+\int_{p_0}^1(c-1+B_p)\,dp\le c_*-1+\sum_{j\text{ final bridge}}w_j\le g+2m_P+R_P^0+R_{*,P},
+\end{equation}
+where $R_{*,P}$ is the final local sum. Indeed remove all final bridges with $z<1$. Except when only one part remains, summing the cut lower bounds of the resulting parts gives $2(c_*-1)+2\sum_{j\text{ bridge}}(1-z_j)_+\le g+2m_P+R_P^0+R_{*,P}$ by \eqref{leak}. Each removed bridge is counted in both directions in this cut sum. For a single part the left side vanishes.
+
+\subsection{Blocks and their boundary vertices}
+A cyclic block is a maximal two-vertex-connected subgraph on at least three vertices. In such a block $J_0$ keep only edges $UW$ for which $J_0-\{U,W\}$ is connected. This preserves two-vertex-connectivity. Indeed remove each other edge in turn. Its separating pair remains separating since edges have only been removed. Each component after removing the pair touches both ends, by current two-connectivity. Even after removal of a third vertex some component still offers a path between the ends, and deletion of an endpoint makes the edge irrelevant. This proves the assertion inductively.
+
+Mark as special the cut vertices of the surviving graph and the non-cut vertices in a cyclic block with $\lambda_U\ge\beta(p-p_0)$. Let $t_J$ count special vertices of a cyclic block $J$. For a kept block edge with a nonspecial end $U$, the rest of the block gives a legal main component, containing all other surviving neighbors of $U$. Thus $b\le\lambda_U$. If $w'>p$, its score would be greater than $ap/2-\beta(p-p_0)=\tau(p)$, impossible at the end of the prefix. Hence only edges between special vertices may be lost in this kept graph. When $t_J\le2$ at most one edge is lost and connectivity remains. Otherwise, if disconnected, each part contains a special vertex, and at most $t_J-1\le2(t_J-2)$ links would reconnect it.
+
+Let $S$ be the special non-cut vertices in cyclic blocks and $f_p=\sum_{U\in S}(1-\lambda_U)_+$. We claim
+\begin{equation}\label{block}
+\sum_{J\text{ cyclic}}(t_J-2)_+\le\sum_U\lambda_U-2c+2\iota+E_p+f_p.
+\end{equation}
+In each component with at least two blocks, count bridges as blocks and let $a_J$ be the number of cut vertices in a block. The block-cut incidence tree gives $\sum_J(a_J-2)\le-2$: each cut vertex has degree at least two. Replacing $a_J$ by $t_J$ in cyclic blocks costs one for each member of $S$, paid by $\lambda_U+(1-\lambda_U)_+$. Taking positive parts and dropping bridges now needs one unit per leaf bridge or leaf cyclic block with no special non-cut vertex. For such a leaf let $v$ be its unique cut vertex, $A$ its other vertices and $z_A$ the adjacency mass from $v$ into $A$. The cuts of $A$ and $A\cup\{v\}$ give
+\[
+ \lambda(A)\ge2-z_A,\qquad \lambda(A)\ge z_A-e(v),\qquad \lambda(A)=\sum_{U\in A}\lambda_U.
+\]
+Indeed the latter cut receives at most $2+e(v)-z_A$ from $v$; the other incident masses are covered by $\lambda(A)$. Both sets are proper because this is a leaf in a multiblock component. The shortfall from one is at most $e(v)/2$ and at most $(z_A-1)_+$. For two or more positive shortfalls at $v$, their sum is at most $e(v)$ since $\sum z_A\le2+e(v)$. The leaf interiors used are disjoint and avoid $S$. For a single cyclic block with at least two special vertices use their direct charges. Otherwise, including single bridges or isolated vertices, the component cut gives at least two units of leakage unless it is all of $V$, covered by $2\iota$. This proves \eqref{block}.
+
+Putting back heavy and deleted vertices as isolates and counting the possible missing connections in bridges and blocks gives
+\begin{align}
+ c'_P(p)-1\le{}& h_P^0+2n_p+c-1+B_p\notag\\
+ &+2\big(g+2m_P+R_P^0+4n_p+E_{L,P}-2(c-1)+f_p\big).\label{reassemble}
+\end{align}
+
+\subsection{Exposed vertices and integration}
+Of the vertices contributing positively to $f_p$, expose those that are cut vertices of the original $G_P$. Also expose any remaining contributor with $\lambda_U\le\ell$ that is adjacent to a deleted slow pair. We claim there are at most $n_p+h_P^0+c-1$ exposed vertices.
+
+Construct a bipartite multigraph on the surviving components on the left and one vertex per deleted pair or heavy child on the right. Each exposed $U$ in component $C'$ draws one edge. In the original-cut case, $C'-U$ is nonempty and connected. Choose a neighbor $W$ of $U$ in a different component of $G_P-U$ from $C'-U$. It is deleted or heavy. Otherwise choose a neighbor $W$ in a deleted slow pair. Use the right vertex representing $W$.
+
+A cycle, including two parallel edges, cannot use a mark of the first kind. The rest of that cycle provides a path from $W$ to $C'-U$ avoiding $U$, as the marks at the same left vertex come from distinct children and the two endpoints inside a right pair are adjacent. On a cycle of the second kind, take the earliest deleted pair on it and an incident mark $U,W$ with $W$ in this pair. Immediately before that deletion, the rest of the cycle allows $W$ to reach $C'-U$ without $U$, through the other endpoint if needed. Thus the component containing $C'-U$ after deleting $U,W$ touches both. All neighbors of $U$ still surviving at the prefix are in $C'-U$, so $z+b\le\lambda_U\le\ell$ for this alternative at that earlier step. Its score is at least $a-\ell-2\rho-K\eta=f$, contradicting the priority of the slow pair. The multigraph is a forest, proving the claim.
+
+For light $U$, fix $L_U=b_U+\delta_U$, where $\delta_U$ counts all incident noninterval interchild mass and the interval mass to heavy children or endpoints of any fast pair in the full sequence. Let $D_U(p)$ count only interval mass to already deleted slow pairs, only while $U$ survives. Then
+\begin{align}
+\sum_Ps_P\sum_{U\text{ light}}\delta_U&\le M_++R^0+4N_f+E_f,\notag\\
+\sum_Ps_P\int_{p_0}^1\sum_{U\text{ surviving}}D_U(p)\,dp&\le4N+E_s.\label{static}
+\end{align}
+For the first use the two full endpoint cuts of each fast pair. For the second, a slow pair contributes at most $L_iR_i\le4L_i+u_i$ before weighting. An unexposed contributor has $\lambda_U\le L_U+D_U(p)$, and even $\lambda_U\le L_U$ if $\lambda_U\le\ell$.
+
+Put $t_0=\beta/(1+\beta)$. If $b_U\ge t_0$, its integrated unexposed contribution is at most $(1-b_U)_+=F(b_U)$, as $\lambda_U\ge b_U$. Otherwise charge the part with $p-p_0\le L_U/\beta$ at most $D L_U=F(b_U)+D\delta_U$. For later contributions $\lambda_U\ge\beta(p-p_0)>L_U$, whence $\lambda_U>\ell$ and $L_U<\beta$. It follows that $(1-\lambda_U)_+\le t_*D_U(p)$. These contributions are all at original non-cut vertices. In total,
+\[
+ \int_{p_0}^1 f_p\,dp\le A_P+D\sum_{U\text{ light}}\delta_U+
+ \int_{p_0}^1\left(n_p+h_P^0+c-1+t_*\sum_{U\text{ surviving}}D_U(p)\right)dp.
+\]
+Insert this and \eqref{bridge} into \eqref{reassemble}. The $2(c-1)$ term is absorbed by $-4(c-1)$. The $N$ coefficient is $2+8+2+8t_*$; the first three terms count deleted isolates, block leakage and exposed vertices. Bridge and block terms together give $3(g+2m_P+R_P^0)$ before weighting, with $R_{*,P}$ charged only once. Use \eqref{static}, $\sum_Ps_Pg\le E$, and $c'_P(p)-1\le k_P-1$ below $p_0$. This gives \eqref{countbound}.
+
+\section{External contacts and one reserved link per region}\label{ext}
+We now bound $\sum_Ps_PA_P$ independently of the directed rounding. The following is the only probabilistic tree input, as in GST~\cite{GST} (facts on counts and trees inside sets) and the tree law of~\cite{KKO}.
+
+\paragraph{Tree law used.} Split $r$ into two vertices, giving each half of every incident marginal and no link between them. The resulting vector has total mass one less than the new vertex count and satisfies all forest inequalities: for a subset with no copy or two copies use the original internal bound (for both copies of $r$ the extra allowed unit also covers the full set); with one copy and nonempty remaining set $S$, use $x(E(S))\le|S|-1$ and add at most one. Thus it is a spanning-tree marginal vector. Take a weighted spanning-tree law with these marginals, allowing a limit at the boundary, and merge the copies. The connected multigraph $T$ has mean cost one and original expected label multiplicities $x$. Keep split labels distinct when conditioning.
+
+For a region $P$ missing $r$ with $g=e(P)<2$, let $\mathcal T$ be the event that $T[P]$ is a tree. Use the following properties:
+\begin{enumerate}
+\item $\pr(\mathcal T)\ge1-g/2$. Conditional on $\mathcal T$, the internal and contracted trees are independent. Internal marginals only increase and all other marginals only decrease, by $g/2$ in total on each side.
+\item The contracted tree, also after any positive-probability fixing of edge indicators, has pairwise negative correlation. The number in any set of labels is distributed as a sum of independent Bernoulli variables. For mean $\mu\le1$ the probability of one is at least $\mu\exp(-\mu)$.
+\end{enumerate}
+The first probability bound follows by counting missing internal edges. For the remaining properties see also Appendix~\ref{treeinput}; no independence between different regions is used. The contracted tree here is taken before merging the two root copies. This use of an exact tree distribution is existential.
+
+\subsection{Changes and simultaneous reservations}
+In each such region on $\mathcal T$, for an original non-cut child $U$ with $b_U<1$, let $I_U$ count sample edges from $U$ to $P\setminus U$ and $N_U$ those from $U$ to $V\setminus P$. Among those with $N_U=1$ propose the largest positive score
+\begin{equation}\label{proposal}
+ Z_U=\pp{(1-b_U)/6-\rho(I_U-1)/2}.
+\end{equation}
+Otherwise do nothing. Write $q_P$ for the unconditional expectation of the selected score, zero for no proposal or an untested region.
+
+Fix the sample and all proposals. At $P$ retain one original internal crossing link as a candidate for reservation. Remove the other $I_U-1$ such links and complete trees on the two sides. Before completion there are $I_U+1$ components in total on the two sides, by deleting $I_U$ edges of a tree. Within $U$ use edges cheaper than $s_P$; on the other side use edges cheaper than $(1+\rho)s_P$ since $G_P-U$ is connected. Thus the increment is at most $\rho s_P(I_U-1)$. Precompute changes by adding only edges between distinct components. A nested region with a proposal lies inside one side and already induces a tree. No ancestor change deletes or adds edges inside it. Replacing that tree by another preserves all ancestor connections. Hence any subset of changes works simultaneously.
+
+Activate each proposal independently with probability $1/2$. Process reservations from large to small regions. At $P$ require activation and an odd number of edges from $U$ to $V\setminus P$ after the changes. This parity is an affine binary function of strict ancestor activation bits, with constant one, so it is odd with probability at least $1/2$. Also require that no previously reserved edge removes the unique original exterior link at $U$. At most one proposal can reserve that link: it must occur where its endpoints first lie in different children. Only original copies can be reserved.
+
+Conditional only on the original sample, give each proposal reservation probability exactly $1/6$ by induction. The probability of odd parity and no earlier conflict is at least $1/2-1/6$, even if these events are dependent. Both depend only on earlier randomness, independent of the proposal's activation. The conjunction of all conditions therefore has probability $q\ge1/6$. On this event accept with probability $1/(6q)$ using a fresh coin; $q$ is computed under the fixed sample, not conditional on realized ancestor bits. This proves the induction without needing efficient evaluation of $q$.
+
+After removing reservations the cut of each selected $U$ is odd: the one internal crossing was removed and no other reservation affects its exterior parity. Use $B_i=E(U,V\setminus P)$ in \eqref{reserve}. A join avoiding this set links the two sides inside $P$; otherwise the two copies do so. Reconnect from small to large regions. Descendant reservations are internal to one side and have already had their endpoints reconnected. Thus the changed graph is connected after repair. Each reservation saves at least $(1-b_U)s_P$ and each activation pays the tree increment. Formula \eqref{proposal} is exactly the resulting lower bound on expected savings for a proposed child, in units of $s_P$. Since $\E c(T)=1$, \eqref{hard} implies
+\begin{equation}\label{qsum}
+ \sum_Ps_Pq_P<\eps.
+\end{equation}
+
+\subsection{Charging a single exterior label}
+Work conditionally on $\mathcal T$. Let $N=\sum_U N_U$ in this subsection only, $Y_U=\one_{N_U=1}$, and $\mu_U=\E N_U=b_U-\xi_U$. Let $v_U$ denote the increase in the mean of $I_U$ on conditioning. Then $\sum_U\xi_U\le g/2$, $\sum_U v_U\le g$, and $\E(I_U-1)=1-b_U+e(U)+v_U$.
+
+For $\pr(Y_U=1)>0$ we claim $\E[N-N_U\mid Y_U=1]\le\E N$. To prove this fix the identity of the unique label $j$ among the set $A$ counted by $N_U$. First condition the other labels in $A$ to be absent one by one. Outside marginals can only increase, by conditional negative correlation, and their total increase is at most $\mu_U$ by fixed tree size. Now fixing $j$ present can only decrease other marginals. Average over the possible identities. It follows from Jensen's inequality and the count bound that for $b_U<1$,
+\[
+ \E(Y_U/N)\ge\pr(Y_U=1)/(3+g)\ge\mu_U\exp(-b_U)/(3+g),
+\]
+using $\E N\le2+g$ and setting the ratio to zero when $N=0$. The zero-probability case gives the same last bound. Since $\sum Y_U\le N$, the maximum score dominates the sum of $Z_UY_U/N$ over eligible children. Conditional independence separates $I_U$ from the exterior counts. Convexity of the positive part in \eqref{proposal} now gives, with $r_0=3\rho/(1-3\rho)$,
+\begin{equation}\label{qlower}
+ q_P\ge\frac{(1-g/2)(1-3\rho)}{6(3+g)}\sum_U\mu_U e^{-b_U}\pp{1-b_U-r_0(e(U)+v_U)}.
+\end{equation}
+The sum is over original non-cut children with $b_U<1$.
+
+Take $C\ge\max\{\exp(t_0)/t_0,\exp(1)\}$. Then $F(b)\le C b(1-b)e^{-b}$ on $[0,1]$: the ratio before $t_0$ is $D e^b/(1-b)$, increasing, and after it is $e^b/b$, decreasing. For $0<b=b_U<1$, split off $(\xi_U/b)F(b)\le D\xi_U$. For $w_U=e(U)+v_U$ use
+\[
+ (\mu_U/b)F(b)\le C\mu_U e^{-b}\pp{1-b-r_0w_U}+r_0w_U.
+\]
+Indeed multiply the split of $1-b$ by $\mu_U F(b)/(b(1-b))\le1$ before enlarging the coefficient on the first term. The cases $b=0$ or $b\ge1$ contribute zero.
+
+Mix this estimate with $A_P\le D(2+g)$, giving the first weight $w=\min\{1,(10/3)(1-g/2)/(3+g)\}$. For $g<2$, $w(2+g/2)\ge2-g$, so $wg/2+(1-w)(2+g)\le2g$. The coefficient of $q_P$ in the mixture is at most $C_e=20C/(1-3\rho)$ by \eqref{qlower}. For $2\le g\le K$ simply use $2Dg$, and for $g>K$ use $D(1+2/K)g$. A proper region containing $r$ can instead pay an extra $2D$; $A_V=0$. Each proper region is a child at a higher price and its light or heavy status is determined by the same excess. Summing, including the error $r_0\sum_U(e(U)+v_U)$, gives
+\begin{equation}\label{afinal}
+ \sum_P s_PA_P\le C_e\eps+2DE_L+D(1+2/K)E_H+2r_0 E+2D S_0.
+\end{equation}
+
+\section{The scalar implication and its limit}\label{last}
+\begin{proposition}[Numerical implication]\label{lastprop}
+For \eqref{par}, the inequalities \eqref{gridcost}, \eqref{transferineq}, \eqref{heavy}, \eqref{budget}, \eqref{wprice}, \eqref{wfinal}, \eqref{countbound} and \eqref{afinal}, with the indicated nonnegative costs and $E_f+E_s\le E_L$, contradict \eqref{hard}.
+\end{proposition}
+\begin{proof}
+Insert \eqref{budget} and \eqref{afinal} into \eqref{countbound}. The leftover $E_f,E_s$ terms cost at most $\pp{\max(2D,2t_*)-\theta}E_L$. Use \eqref{heavy} and write
+\begin{align*}
+ A_0&=2/d+2C_e,\\
+ B_L^0&=3+4D+4r_0+2+\pp{\max(2D,2t_*)-\theta}+\gamma,\\
+ B_H^0&=3+4r_0+3/K+(3+4D)(1+2/K).
+\end{align*}
+Then
+\[
+ I'+\gamma E_L\le 2d/a+A_0\eps+B_L^0E_L+B_H^0E_H+(3+2D)M_++2D(2S_0).
+\]
+In \eqref{wprice} divide by $1-v$ and add the charges in \eqref{wfinal} only afterwards. The largest resulting coefficient among $E_L,E_H,M_+,2S_0$ is
+\[
+ B'=\max\left\{\frac{B_L^0}{1-v}+3,\frac{B_H^0}{1-v},\frac{3+2D}{1-v}+1,\frac{2D}{1-v}+1\right\}.
+\]
+Use \eqref{gridcost} and the expectation of $P_x$ in \eqref{wprice} to obtain
+\begin{equation}\label{R}
+ \E_u J\le R(\eps)=J_0+J_1\eps,\quad J_0=\frac{2d+\rho}{a-2\rho},\quad J_1=\frac{A_0+v h_0}{1-v}+2h_0B'.
+\end{equation}
+Averaging \eqref{transferineq}, it suffices that
+\begin{equation}\label{finish}
+ (1+11\rho/8)R(\eps)+11(1+\rho)h_0\eps/8+15\eps/8<1/16.
+\end{equation}
+In fact the right side is $(15\cdot3/2-22)/8$. For \eqref{par} one has $0<p_0<1$, $K>2$, $0<\beta<\ell<1$, $a>2\rho$, $0<z_0<1$ and $f>d$. The two slacks in \eqref{joint} exceed $0.0005106$ and $0.3545$. For $0\le y\le1$, use
+\[
+ e^y\le\sum_{i=0}^{20}\frac{y^i}{i!}+\frac{y^{21}}{21!}\frac{1}{1-y/22}
+\]
+by bounding successive tail ratios. This verifies the two comparisons for $C$ at $y=t_0,1$. Rational substitution gives $R(\eps)\simeq0.060100973809$ and the exact slack in \eqref{finish} is
+\[
+ \frac{302210151463190650597142633}{16826479497581128100000000000000}>0.
+\]
+Thus \eqref{transferineq} would give $\OPT<3/2-\eps$, a contradiction.
+\end{proof}
+
+\paragraph{Interpretation.} This completes the proposed derivation of the bound in Section~1. The arithmetic in Proposition~\ref{lastprop} can be checked separately; its correctness is not a verification of its premises. In particular, exact tree laws, sample-dependent thinning and an average over grids have not been converted here into a polynomial-time algorithm. A running-time guarantee would require a separate construction with all approximation losses controlled.
+
+\begin{proposition}[Limit of this sufficient condition]
+For $0<\alpha<1$, $\rho,d>0$, $0<a-2\rho<1$, $0\le v<1$, $r_0,\gamma,C_e\ge0$ and the definitions above, \eqref{finish} is impossible for $\eps\ge0.000036$.
+\end{proposition}
+\begin{proof}
+We have $J_0\ge 2d+\rho$, $D>2$, $B_L^0\ge5+4D>13$, and $B'>16$. Thus $J_1\ge2/d+32/\rho+16$. Applying the arithmetic--geometric mean inequality twice,
+\[
+ R(\eps)\ge 2d+2\eps/d+\rho+32\eps/\rho+16\eps\ge(4+8\sqrt 2)\sqrt\eps+16\eps.
+\]
+At $\eps=9/250000$ even replacing $\sqrt 2$ by $7/5$ gives $1434/15625>1/16$. All terms are increasing in $\eps$. This is a limitation of \eqref{finish}, not a lower bound on the integrality gap or on the performance of the underlying tours.
+\end{proof}
+
+\paragraph{Reproduction.} The companion \texttt{verify.py} evaluates the rational tests with standard-library fractions. All input parameters and the exponential enclosure are also printed here. No external files are required to compile this manuscript. In reviewing the proof, one can check Theorem~\ref{fifteen} and Lemma~\ref{mark} separately, then the transfer in Proposition~\ref{transfer}, the price error in Lemma~\ref{savings}, the integrated count \eqref{countbound}, and finally the joint distribution used in Section~\ref{ext}.
+
+\appendix
+\section{Checking the tree input}\label{treeinput}
+We record the details behind the two tree facts to make the conditioning in Section~\ref{ext} explicit. The standard spanning-tree polytope theorem identifies the nonnegative vectors with the tree total and forest inequalities with convex combinations of spanning trees. Mix the prescribed marginals with a vanishing positive fraction of those of a uniform spanning tree on the split graph. The new marginals admit a distribution positive on every tree. A maximum-entropy distribution with these marginals is then positive (moving towards the positive distribution improves entropy at a zero entry). The Lagrange equations on the affine constraints give probabilities proportional to products of positive edge weights. Pass to a convergent subsequence on the finite sample space; all the positive-probability conditional identities below pass to its limit.
+
+For a positive weighted law let $B$ be a reduced oriented incidence matrix with each column scaled by the square root of its edge weight. Cauchy--Binet gives the tree generating polynomial $\det(B\operatorname{diag}(z)B^\top)$, since reduced tree minors before scaling are $\pm1$ and other maximal minors vanish. For a label set $A$, setting the corresponding variables to $z$ and the others to one and normalizing gives the count generating function
+\[
+ \det(I+(z-1)K_A),\qquad K=B^\top(BB^\top)^{-1}B,
+\]
+where $K_A$ is a principal submatrix. Its eigenvalues lie in $[0,1]$ since $K$ is a projection. Factoring the determinant gives a Bernoulli sum. For a pair of labels $i,j$, the coefficient of $z^2$ is $K_{ii}K_{jj}-K_{ij}^2$, proving negative correlation. Fixing indicators uses deletion and contraction, retaining a weighted tree law on the remaining graph, with forced loops absent.
+
+For a Bernoulli sum of mean $\mu\le1$, minimize the probability of exactly one over the compact set of success parameters with that sum. Among minimizers take one with the fewest fractional coordinates. If two such coordinates are unequal, varying them with fixed sum gives a constant plus a multiple of their product, by symmetry and multi-affinity. An unequal interior minimizer requires the multiple to vanish, so one may move to the boundary, a contradiction. Apart from the immediate integral case there are $j$ equal positive probabilities and the rest zero. The probability is $\mu(1-\mu/j)^{j-1}\ge\mu e^{-\mu}$, using $\log(1-x)\ge-x/(1-x)$ for $x<1$.
+
+Finally, conditioning on the maximum internal count $|P|-1$ gives independent internal and contracted trees by product weights. This conditioning is the limit of multiplying the internal weights by $e^t$ as $t\to\infty$. The derivative of an exterior marginal is its covariance with the internal count, nonpositive by pairwise negative correlation. For an internal marginal use minus its covariance with the exterior count, since the total is fixed. The change in expected internal count is $g/2$, giving both total marginal changes. In the limiting law the event still has probability at least $1-g/2>0$ by the integer internal deficit and its mean $g/2$.
+
+\begin{thebibliography}{9}
+\bibitem{Ed} J. Edmonds. Minimum partition of a matroid into independent subsets. \emph{J. Res. Nat. Bur. Standards Sect. B} 69B (1965), 67--72. \href{https://doi.org/10.6028/jres.069B.004}{doi:10.6028/jres.069B.004}.
+\bibitem{EJ} J. Edmonds and E. L. Johnson. Matching, Euler tours and the Chinese postman. \emph{Mathematical Programming} 5 (1973), 88--124.
+\bibitem{GST} S. Gupta, M. Sohrabi and L. Tun\c{c}el. \emph{Recursive double-edge deletion for metric TSP}. Public manuscript, \href{https://github.com/Mehrdad-Sohrabi/Metric-TSP}{Mehrdad-Sohrabi/Metric-TSP}, \texttt{paper/main.tex}, Git blob prefix \texttt{75bacf54e}. In particular the facts on counts and trees inside sets, join pricing, external proposals, high links and priority arguments.
+\bibitem{KKO} A. R. Karlin, N. Klein and S. Oveis Gharan. A (slightly) improved approximation algorithm for metric TSP. \emph{STOC}, 2021. \href{https://arxiv.org/abs/2007.01409}{arXiv:2007.01409}.
+\end{thebibliography}
+\end{document}
+
+
