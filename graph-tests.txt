@@ -1,0 +1,6 @@
+n = 3 [('blocks', 1), ('common edges', 14), ('cycle', 4), ('inactive', 1), ('odd witness tests', 14), ('one path', 3), ('special assignments', 8)]
+n = 4 [('blocks', 10), ('common edges', 315), ('cycle', 45), ('inactive', 10), ('multiple paths', 18), ('nonadjacent poles', 54), ('odd witness tests', 342), ('one path', 72), ('special assignments', 145)]
+n = 5 [('blocks', 238), ('common edges', 11368), ('cycle', 792), ('inactive', 238), ('multiple paths', 1400), ('nonadjacent poles', 2620), ('odd witness tests', 12520), ('one path', 2100), ('special assignments', 4530)]
+n = 6 [('blocks', 11368), ('common edges', 573480), ('cycle', 18900), ('inactive', 11368), ('multiple paths', 99510), ('nonadjacent poles', 145980), ('odd witness tests', 632700), ('one path', 80160), ('special assignments', 209938)]
+Total: [('blocks', 11617), ('common edges', 585177), ('cycle', 19741), ('inactive', 11617), ('multiple paths', 100928), ('nonadjacent poles', 148654), ('odd witness tests', 645576), ('one path', 82335), ('special assignments', 214621)]
+PASS: finite structural checks.

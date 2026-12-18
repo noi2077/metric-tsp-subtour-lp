@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite this preprint by author, title, and version."
+title: "A 1.499963 Upper Bound for the Metric TSP Subtour LP"
+type: software
+authors:
+  - family-names: Xie
+    given-names: Ziheng
+    affiliation: "Weiyang College, Tsinghua University"
+version: "2026.12.18-v2"
+keywords:
+  - metric TSP
+  - subtour elimination
+  - integrality gap
+  - parity repair
+preferred-citation:
+  type: unpublished
+  title: "A 1.499963 Upper Bound for the Metric TSP Subtour LP"
+  authors:
+    - family-names: Xie
+      given-names: Ziheng
+  year: 2026
+  notes: "Version 2026.12.18-v2."
