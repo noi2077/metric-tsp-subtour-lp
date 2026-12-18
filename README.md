@@ -9,7 +9,6 @@ For symmetric metric TSP, every feasible subtour LP solution admits a Hamiltonia
 The proof combines a rounding with opposite marked arcs and a binary path matrix for parity repair. In each active block, two orders prescribe parent links at opposite poles. A common link can be charged to a reservation in either order. The analysis uses recursive deletion, score-dependent contact charges, and external reservations.
 
 - [Paper (PDF)](main.pdf) · [LaTeX source](main.tex)
-- [中文导读 (PDF)](guide-zh.pdf) · [导读源文](guide-zh.md)
 - [References and source notes](SOURCES.md) · [Citation](CITATION.cff)
 
 ## Reproduce the computations
